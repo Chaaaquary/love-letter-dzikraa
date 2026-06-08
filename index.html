@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy 19th Birthday — Dzikratul Aliyah Humairah</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Dancing+Script:wght@500;700&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --pink-light:  #fff0f5;
+    --pink-soft:   #ffdce9;
+    --pink-mid:    #f4a6c4;
+    --pink-main:   #e8547a;
+    --pink-deep:   #c03468;
+    --pink-dark:   #8c2248;
+    --cream:       #fff8f2;
+    --gold:        #d4a463;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--pink-light);
+    overflow: hidden;
+  }
+
+  #app {
+    width: 100vw; height: 100vh;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 30% 20%, #ffe8f0 0%, #ffd6e8 40%, #ffc8df 100%);
+  }
+
+  /* ═══════════════════════════════════════════
+     AMBIENT PARTICLES
+  ═══════════════════════════════════════════ */
+  #particles { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  .petal {
+    position: absolute;
+    border-radius: 50% 0 50% 0;
+    opacity: 0;
+    animation: petalFloat linear infinite;
+  }
+  @keyframes petalFloat {
+    0%   { transform: translateY(110vh) rotate(0deg) translateX(0); opacity: 0; }
+    5%   { opacity: 0.5; }
+    95%  { opacity: 0.3; }
+    100% { transform: translateY(-10vh) rotate(540deg) translateX(var(--drift,20px)); opacity: 0; }
+  }
+  .amb-heart {
+    position: absolute;
+    font-size: 14px;
+    opacity: 0;
+    animation: heartDrift linear infinite;
+  }
+  @keyframes heartDrift {
+    0%   { transform: translateY(100vh) scale(0.6); opacity: 0; }
+    10%  { opacity: 0.45; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-10vh) scale(1) translateX(var(--drift,15px)); opacity: 0; }
+  }
+
+  /* ═══════════════════════════════════════════
+     SCENE SYSTEM
+  ═══════════════════════════════════════════ */
+  .scene {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .scene.active { opacity: 1; pointer-events: auto; }
+
+  /* ═══════════════════════════════════════════
+     SCENE 0 — INTRO
+  ═══════════════════════════════════════════ */
+  #s0 { flex-direction: column; gap: 24px; }
+  .intro-envelope {
+    width: 90px; height: 62px;
+    position: relative;
+    animation: envBob 2.2s ease-in-out infinite;
+    cursor: pointer;
+  }
+  @keyframes envBob { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-8px) rotate(2deg)} }
+  .intro-envelope .env-body-intro {
+    width: 90px; height: 62px;
+    background: linear-gradient(145deg, #fcd8e8, #f4a6c4);
+    border-radius: 5px 5px 4px 4px;
+    position: relative;
+    box-shadow: 0 6px 24px rgba(180,60,100,0.25);
+  }
+  .intro-envelope .env-flap-intro {
+    position: absolute; top: 0; left: 0;
+    width: 0; height: 0;
+    border-left: 45px solid transparent;
+    border-right: 45px solid transparent;
+    border-top: 32px solid #f08ab0;
+  }
+  .intro-envelope .env-seal {
+    position: absolute; top: 2px; left: 50%; transform: translateX(-50%);
+    width: 24px; height: 24px;
+    background: radial-gradient(circle at 40% 35%, #e8547a, #b03060);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: white;
+    box-shadow: 0 2px 6px rgba(160,40,80,0.4);
+    z-index: 5;
+  }
+  .intro-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 22px; color: #9e3060;
+    text-align: center;
+    text-shadow: 0 1px 4px rgba(200,80,120,0.2);
+  }
+  .intro-hint {
+    font-family: 'Dancing Script', cursive;
+    font-size: 15px; color: var(--pink-main);
+    animation: hintPulse 1.6s ease-in-out infinite;
+    cursor: pointer;
+  }
+  @keyframes hintPulse { 0%,100%{opacity:0.5} 50%{opacity:1} }
+
+  /* ═══════════════════════════════════════════
+     SCENE 1 — ENVELOPE ANIMATION
+  ═══════════════════════════════════════════ */
+  #s1 { flex-direction: column; align-items: center; }
+  .env-stage {
+    position: relative;
+    width: 300px; height: 220px;
+  }
+
+  /* Envelope body */
+  .env-body {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 200px;
+    background: linear-gradient(160deg, #fce8f0, #f9c8da);
+    border-radius: 8px;
+    box-shadow: 0 10px 40px rgba(180,60,100,0.28);
+    overflow: visible;
+    z-index: 5;
+  }
+
+  /* Side folds */
+  .env-fold-left {
+    position: absolute; bottom: 0; left: 0;
+    width: 0; height: 0;
+    border-bottom: 200px solid rgba(240,160,190,0.45);
+    border-right: 150px solid transparent;
+    border-radius: 0 0 0 8px;
+  }
+  .env-fold-right {
+    position: absolute; bottom: 0; right: 0;
+    width: 0; height: 0;
+    border-bottom: 200px solid rgba(240,160,190,0.45);
+    border-left: 150px solid transparent;
+    border-radius: 0 0 8px 0;
+  }
+  .env-fold-bottom {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 0;
+    border-left: 150px solid transparent;
+    border-right: 150px solid transparent;
+    border-bottom: 90px solid #f4b0cc;
+    border-radius: 0 0 8px 8px;
+  }
+
+  /* Flap — opens upward via rotateX */
+  .env-flap-wrap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 0;
+    perspective: 600px;
+    z-index: 20;
+    transform-style: preserve-3d;
+  }
+  .env-flap {
+    position: absolute;
+    top: 0; left: 0;
+    width: 0; height: 0;
+    border-left: 150px solid transparent;
+    border-right: 150px solid transparent;
+    border-top: 105px solid #f4b0cc;
+    transform-origin: top center;
+    transform: rotateX(0deg);
+    transition: transform 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+    backface-visibility: hidden;
+  }
+  .env-flap.open { transform: rotateX(-175deg); }
+
+  /* Wax seal on flap */
+  .wax-seal {
+    position: absolute;
+    top: 16px; left: 50%;
+    transform: translateX(-50%);
+    width: 38px; height: 38px;
+    background: radial-gradient(circle at 38% 32%, #ea6080, #b03060);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: white;
+    box-shadow: 0 3px 10px rgba(160,40,80,0.5);
+    z-index: 25;
+    transition: opacity 0.6s ease;
+  }
+  .wax-seal.hidden { opacity: 0; pointer-events: none; }
+
+  /* Letter card — starts inside envelope, slides UP out */
+  .letter-wrap {
+    position: absolute;
+    left: 18px; right: 18px;
+    /* starts hidden inside envelope */
+    bottom: 10px;
+    transform: translateY(0px);
+    z-index: 15;
+    transition: transform 1.6s cubic-bezier(0.2, 0.8, 0.3, 1), bottom 0s;
+    overflow: hidden;
+    height: 170px;
+  }
+  .letter-wrap.peek {
+    transform: translateY(-40px);
+  }
+  .letter-wrap.rise {
+    transform: translateY(-160px);
+  }
+
+  .letter-card {
+    width: 100%;
+    height: 160px;
+    background: #fffbfc;
+    border-radius: 5px;
+    border: 1px solid #f4d0de;
+    padding: 16px 14px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(200,80,120,0.12);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px;
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+  }
+  .letter-line { width: 80%; height: 1px; background: #f4c0d0; }
+  .letter-text-main {
+    font-family: 'Dancing Script', cursive;
+    font-size: 20px; color: #9e3060;
+    line-height: 1.3;
+  }
+  .letter-text-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13px; color: #c4527a;
+    letter-spacing: 0.5px;
+  }
+  .letter-ornament {
+    font-family: 'Dancing Script', cursive;
+    font-size: 12px; color: #e8a4be;
+  }
+
+  /* rising hearts during letter reveal */
+  .h-spark {
+    position: absolute;
+    font-size: 16px;
+    animation: sparkRise 2.5s ease-out forwards;
+    pointer-events: none;
+    z-index: 30;
+  }
+  @keyframes sparkRise {
+    0%   { opacity: 0; transform: translateY(0) scale(0.6); }
+    20%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-200px) scale(1.2) translateX(var(--drift,10px)); }
+  }
+
+  /* ═══════════════════════════════════════════
+     SCENE 2 & 3 — PHOTO SCENES
+  ═══════════════════════════════════════════ */
+  .photo-scene { flex-direction: column; align-items: center; gap: 18px; }
+
+  .photo-frame-wrap {
+    position: relative;
+    width: 220px; height: 220px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .frame-deco {
+    position: absolute; inset: 0;
+    pointer-events: none;
+  }
+
+  .photo-box {
+    width: 180px; height: 180px;
+    border-radius: 10px;
+    border: 3px solid #f4a6c4;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 6px 30px rgba(180,60,100,0.22);
+  }
+  .photo-box img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* heart-shaped SVG frame scene 3 */
+  .heart-frame-svg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+  .photo-caption {
+    font-family: 'Dancing Script', cursive;
+    font-size: 22px; color: #9e3060;
+    text-align: center;
+    text-shadow: 0 1px 4px rgba(200,80,120,0.15);
+  }
+
+  /* ═══════════════════════════════════════════
+     SCENE 4 — ENDING SCRAPBOOK
+  ═══════════════════════════════════════════ */
+  #s4 { flex-direction: column; align-items: center; gap: 14px; }
+  .scrapbook {
+    width: 340px; height: 260px;
+    background: #fff8fb;
+    border: 2.5px dashed #f4b0cc;
+    border-radius: 14px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(200,80,120,0.15);
+  }
+  .scrap-photo {
+    width: 128px; height: 148px;
+    border: 3px solid white;
+    border-radius: 5px;
+    box-shadow: 2px 4px 14px rgba(160,60,100,0.2);
+    overflow: hidden;
+    background: #fce4ee;
+    flex-shrink: 0;
+    position: relative;
+    transform: rotate(var(--rot,0deg));
+  }
+  .scrap-photo img { width:100%; height:100%; object-fit:cover; display:block; }
+  .scrap-deco { position: absolute; font-size: 20px; animation: decoBob 2.5s ease-in-out infinite; }
+  @keyframes decoBob { 0%,100%{transform:rotate(-6deg) scale(1)} 50%{transform:rotate(6deg) scale(1.12)} }
+  .scrap-sparkle { position:absolute; font-size:14px; animation:sparklePulse 1.8s ease-in-out infinite; }
+  @keyframes sparklePulse { 0%,100%{opacity:0.4;transform:scale(0.8)} 50%{opacity:1;transform:scale(1.3)} }
+
+  .ending-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 26px; color: #9e3060;
+    text-align: center;
+    text-shadow: 0 1px 5px rgba(200,80,120,0.2);
+    animation: titleGlow 3s ease-in-out infinite;
+  }
+  @keyframes titleGlow { 0%,100%{color:#9e3060} 50%{color:#c03468} }
+  .ending-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic; font-size: 16px;
+    color: #c4527a; text-align: center;
+  }
+  .ending-date {
+    font-family: 'Playfair Display', serif;
+    font-size: 12px; color: #d4809a;
+    letter-spacing: 2px; text-align: center;
+  }
+
+  /* rising hearts in scrapbook */
+  .rise-heart {
+    position: absolute;
+    font-size: 16px;
+    animation: riseHeart linear infinite;
+    pointer-events: none;
+  }
+  @keyframes riseHeart {
+    0%   { transform: translateY(200px) scale(0.7); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(-50px) scale(1.1) translateX(var(--drift,0px)); opacity: 0; }
+  }
+
+  /* ═══════════════════════════════════════════
+     PROGRESS & NAV
+  ═══════════════════════════════════════════ */
+  #progress-bar {
+    position: absolute; bottom: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #e8547a, #f4a6c4);
+    width: 0%;
+    transition: width 0.1s linear;
+    z-index: 50;
+    border-radius: 0 2px 0 0;
+  }
+  #nav-dots {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; z-index: 50;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #f4a6c4;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+  }
+  .dot.active { background: #e8547a; transform: scale(1.4); }
+
+  /* ═══════════════════════════════════════════
+     MUSIC NOTE DECORATION
+  ═══════════════════════════════════════════ */
+  .music-note {
+    position: absolute;
+    font-size: 18px; color: var(--pink-mid);
+    opacity: 0;
+    pointer-events: none;
+    animation: noteFloat 4s ease-in-out infinite;
+    z-index: 2;
+  }
+  @keyframes noteFloat {
+    0%   { opacity:0; transform: translateY(0) rotate(-10deg) scale(0.8); }
+    20%  { opacity: 0.5; }
+    80%  { opacity: 0.35; }
+    100% { opacity:0; transform: translateY(-80px) rotate(15deg) scale(1.1); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── PARTICLES ── -->
+  <div id="particles"></div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 0: INTRO
+  ══════════════════════════════════════ -->
+  <div class="scene active" id="s0">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:22px;">
+      <div class="intro-envelope" id="intro-env" onclick="startVideo()">
+        <div class="env-body-intro">
+          <div class="env-flap-intro"></div>
+          <div class="env-seal">♥</div>
+        </div>
+      </div>
+      <div class="intro-title">A birthday letter for you...</div>
+      <div class="intro-hint" onclick="startVideo()">♡ tap to open ♡</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+     SCENE 1: ENVELOPE OPEN
+══════════════════════════════════════ -->
+<div class="scene" id="s1">
+  <div class="env-stage" id="env-stage">
+
+    <!-- SURAT (HARUS DI LUAR ENV-BODY) -->
+    <div class="letter-wrap" id="letter-wrap">
+      <div class="letter-card">
+        <div class="letter-line"></div>
+
+        <div class="letter-text-main">
+          Happy 19th Birthday
+        </div>
+
+        <div class="letter-ornament">
+          ✦ &nbsp; ✦ &nbsp; ✦
+        </div>
+
+        <div class="letter-text-name">
+          Dzikratul Aliyah Humairah
+        </div>
+
+        <div class="letter-line"></div>
+
+        <div
+          class="letter-ornament"
+          style="font-size:11px"
+        >
+          with all my heart ♡
+        </div>
+      </div>
+    </div>
+
+    <!-- AMPLOP -->
+    <div class="env-body">
+
+      <div class="env-fold-left"></div>
+
+      <div class="env-fold-right"></div>
+
+      <div class="env-fold-bottom"></div>
+
+      <!-- KANTONG DEPAN -->
+      <div class="env-front-pocket"></div>
+
+    </div>
+
+    <!-- TUTUP AMPLOP -->
+    <div class="env-flap-wrap">
+
+      <div
+        class="env-flap"
+        id="env-flap"
+      ></div>
+
+      <div
+        class="wax-seal"
+        id="wax-seal"
+      >
+        ♥
+      </div>
+
+    </div>
+
+  </div>
+</div>
+  <!-- ══════════════════════════════════════
+       SCENE 2: PHOTO 1
+  ══════════════════════════════════════ -->
+  <div class="scene photo-scene" id="s2">
+    <div class="photo-frame-wrap">
+      <!-- Decorative rotating dashed circle -->
+      <svg class="frame-deco" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="110" cy="110" r="105" fill="none" stroke="#f4a6c4" stroke-width="1.5" stroke-dasharray="8 5"
+          style="animation:spinSlow 20s linear infinite;transform-origin:110px 110px"/>
+        <text x="14" y="28" font-size="16" fill="#e8547a" opacity="0.4">♡</text>
+        <text x="186" y="28" font-size="16" fill="#e8547a" opacity="0.4">♡</text>
+        <text x="14" y="206" font-size="16" fill="#e8547a" opacity="0.4">♡</text>
+        <text x="186" y="206" font-size="16" fill="#e8547a" opacity="0.4">♡</text>
+      </svg>
+      <div class="photo-box">
+        <!-- GANTI PATH FOTO DI SINI -->
+        <img src="PHOTO/WhatsApp Image 2026-06-08 at 21.31.29.jpeg" alt="Photo 1" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+        <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:#fce4ee;font-family:'Dancing Script',cursive;color:#c4527a;font-size:13px;text-align:center;padding:8px">
+          📸<br/>Ganti src="photo1.jpg"
+        </div>
+      </div>
+    </div>
+    <div class="photo-caption">My Favorite Person ❤️</div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 3: PHOTO 2
+  ══════════════════════════════════════ -->
+  <div class="scene photo-scene" id="s3">
+    <div class="photo-frame-wrap">
+      <!-- Heart SVG frame -->
+      <svg class="heart-frame-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <path d="M110 185 C55 155 15 128 15 82 C15 52 36 35 58 40 C78 44 95 58 110 72 C125 58 142 44 162 40 C184 35 205 52 205 82 C205 128 165 155 110 185Z"
+          fill="none" stroke="#f4a6c4" stroke-width="2" opacity="0.7"/>
+        <text x="4" y="18" font-size="14" fill="#e8547a" opacity="0.35">✦</text>
+        <text x="198" y="18" font-size="14" fill="#e8547a" opacity="0.35">✦</text>
+        <text x="4" y="216" font-size="14" fill="#e8547a" opacity="0.35">✦</text>
+        <text x="198" y="216" font-size="14" fill="#e8547a" opacity="0.35">✦</text>
+      </svg>
+      <div class="photo-box" style="border-radius:50%;border-color:#f08ab0;">
+        <!-- GANTI PATH FOTO DI SINI -->
+        <img src="PHOTO/WhatsApp Image 2026-06-08 at 22.30.32.jpeg" alt="Photo 2" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+        <div style="display:none;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:#fce4ee;font-family:'Dancing Script',cursive;color:#c4527a;font-size:13px;text-align:center;padding:8px">
+          📸<br/>Ganti src="photo2.jpg"
+        </div>
+      </div>
+    </div>
+    <div class="photo-caption">May Allah Always Bless You</div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SCENE 4: ENDING SCRAPBOOK
+  ══════════════════════════════════════ -->
+  <div class="scene" id="s4">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+      <div class="scrapbook" id="scrapbook">
+        <div class="scrap-photo" style="--rot:-3deg">
+          <img src="PHOTO/WhatsApp Image 2026-06-08 at 21.31.29.jpeg" alt="Photo 1" onerror="this.style.background='#fce4ee'"/>
+        </div>
+        <div class="scrap-photo" style="--rot:3deg">
+          <img src="PHOTO/WhatsApp Image 2026-06-08 at 22.30.32.jpeg" alt="Photo 2" onerror="this.style.background='#fce4ee'"/>
+        </div>
+        <!-- decorations -->
+        <span class="scrap-deco" style="top:6px;left:10px">🎀</span>
+        <span class="scrap-deco" style="top:6px;right:10px;animation-delay:.6s">🦋</span>
+        <span class="scrap-deco" style="bottom:6px;left:50%;transform:translateX(-50%);animation-delay:.3s">🌹</span>
+        <span class="scrap-sparkle" style="top:18px;left:48%;animation-delay:.2s">✨</span>
+        <span class="scrap-sparkle" style="bottom:18px;left:16px;animation-delay:.9s">✨</span>
+        <span class="scrap-sparkle" style="bottom:18px;right:16px;animation-delay:1.4s">✨</span>
+        <div id="rise-hearts"></div>
+      </div>
+      <div class="ending-title">Happy Birthday, My Love ❤️</div>
+      <div class="ending-name">Dzikratul Aliyah Humairah</div>
+      <div class="ending-date">09 JUNE 2026</div>
+    </div>
+  </div>
+
+  <!-- ── PROGRESS & NAV ── -->
+  <div id="progress-bar"></div>
+  <div id="nav-dots">
+    <button class="dot active" onclick="goScene(0)"></button>
+    <button class="dot" onclick="goScene(1)"></button>
+    <button class="dot" onclick="goScene(2)"></button>
+    <button class="dot" onclick="goScene(3)"></button>
+    <button class="dot" onclick="goScene(4)"></button>
+  </div>
+
+</div>
+
+<style>
+@keyframes spinSlow { 100% { transform: rotate(360deg); } }
+</style>
+
+<script>
+const SCENES = [
+  document.getElementById('s0'),
+  document.getElementById('s1'),
+  document.getElementById('s2'),
+  document.getElementById('s3'),
+  document.getElementById('s4'),
+];
+const DOTS   = document.querySelectorAll('.dot');
+const PBAR   = document.getElementById('progress-bar');
+const DURATIONS = [0, 7000, 6000, 6000, 0]; // 0 = no auto-advance
+
+let cur = 0;
+let autoT = null;
+let progT = null;
+let progPct = 0;
+
+function goScene(n) {
+  clearTimeout(autoT);
+  clearInterval(progT);
+  SCENES[cur].classList.remove('active');
+  DOTS[cur].classList.remove('active');
+  cur = n;
+  SCENES[cur].classList.add('active');
+  DOTS[cur].classList.add('active');
+  progPct = 0;
+  PBAR.style.width = '0%';
+
+  if (cur === 1) playEnvelope();
+  if (cur === 4) playEnding();
+
+  const dur = DURATIONS[cur];
+  if (dur > 0) {
+    const step = 60;
+    progT = setInterval(() => {
+      progPct += (step / dur) * 100;
+      if (progPct >= 100) { progPct = 100; clearInterval(progT); }
+      PBAR.style.width = progPct + '%';
+    }, step);
+    autoT = setTimeout(() => {
+      if (cur < SCENES.length - 1) goScene(cur + 1);
+    }, dur);
+  }
+}
+
+function startVideo() {
+  const music = document.getElementById('bgMusic');
+
+  if (music) {
+    music.volume = 0.5;
+    music.play().catch(err => console.log(err));
+  }
+
+  goScene(1);
+}
+
+// click on scene to advance
+document.getElementById('app').addEventListener('click', (e) => {
+  const btn = e.target.closest('button.dot');
+  if (btn) return;
+  if (e.target.id === 'intro-env' || e.target.closest('#s0')) { startVideo(); return; }
+  if (cur > 0 && cur < SCENES.length - 1) goScene(cur + 1);
+});
+
+/* ─── ENVELOPE ANIMATION ─── */
+function playEnvelope() {
+  const flap   = document.getElementById('env-flap');
+  const seal   = document.getElementById('wax-seal');
+  const letter = document.getElementById('letter-wrap');
+
+  // reset
+  flap.classList.remove('open');
+  seal.classList.remove('hidden');
+  letter.classList.remove('peek','rise');
+
+  // Step 1: letter peeks up from inside envelope (still below flap)
+  setTimeout(() => { letter.classList.add('peek'); }, 600);
+
+  // Step 2: seal fades, flap opens
+  setTimeout(() => { seal.classList.add('hidden'); }, 1000);
+  setTimeout(() => { flap.classList.add('open'); }, 1100);
+
+  // Step 3: letter rises out fully, hearts burst
+  setTimeout(() => {
+    letter.classList.remove('peek');
+    letter.classList.add('rise');
+    burstHearts();
+  }, 2400);
+}
+
+function burstHearts() {
+  const stage = document.getElementById('env-stage');
+  const hearts = ['♥','♡','❤','💕','💗','🌸'];
+  for (let i = 0; i < 14; i++) {
+    setTimeout(() => {
+      const h = document.createElement('div');
+      h.className = 'h-spark';
+      const drift = (-30 + Math.random() * 60).toFixed(0);
+      h.style.cssText = `left:${80 + Math.random()*140}px;bottom:60px;color:${['#e8547a','#f4a6c4','#d4537e','#ff85a1'][Math.floor(Math.random()*4)]};animation-duration:${1.8+Math.random()*1.2}s;--drift:${drift}px`;
+      h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      stage.appendChild(h);
+      setTimeout(() => h.remove(), 3500);
+    }, i * 140);
+  }
+}
+
+/* ─── ENDING ANIMATION ─── */
+function playEnding() {
+  const wrap = document.getElementById('rise-hearts');
+  wrap.innerHTML = '';
+  const emojis = ['♥','♡','💕','🌸','✨','💗'];
+  for (let i = 0; i < 18; i++) {
+    const h = document.createElement('div');
+    h.className = 'rise-heart';
+    const drift = (-25 + Math.random()*50).toFixed(0);
+    h.style.cssText = `left:${Math.random()*100}%;animation-duration:${3+Math.random()*3}s;animation-delay:${Math.random()*5}s;--drift:${drift}px;color:${['#e8547a','#f4a6c4','#d4537e'][Math.floor(Math.random()*3)]}`;
+    h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    wrap.appendChild(h);
+  }
+}
+
+/* ─── AMBIENT PARTICLES ─── */
+(function buildParticles() {
+  const box = document.getElementById('particles');
+  const pinkShades = ['#f4c0d0','#f9d6e4','#fce4ee','#e8a4be','#f0c8d8'];
+
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const sz = 5 + Math.random() * 13;
+    const drift = (-30 + Math.random()*60).toFixed(0);
+    p.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;bottom:${Math.random()*30}px;background:${pinkShades[Math.floor(Math.random()*pinkShades.length)]};animation-duration:${6+Math.random()*9}s;animation-delay:${Math.random()*10}s;--drift:${drift}px`;
+    box.appendChild(p);
+  }
+
+  const heartEmoji = ['♡','♥'];
+  for (let i = 0; i < 10; i++) {
+    const h = document.createElement('div');
+    h.className = 'amb-heart';
+    const drift = (-40 + Math.random()*80).toFixed(0);
+    h.style.cssText = `left:${Math.random()*100}%;bottom:${Math.random()*20}px;animation-duration:${7+Math.random()*8}s;animation-delay:${Math.random()*9}s;--drift:${drift}px;color:${['#e8547a','#f4a6c4','#d4537e'][Math.floor(Math.random()*3)]}`;
+    h.textContent = heartEmoji[Math.floor(Math.random()*2)];
+    box.appendChild(h);
+  }
+
+  // music notes
+  const app = document.getElementById('app');
+  const notes = ['♩','♪','♫','♬'];
+  for (let i = 0; i < 6; i++) {
+    const n = document.createElement('div');
+    n.className = 'music-note';
+    n.style.cssText = `left:${10+Math.random()*80}%;bottom:${20+Math.random()*60}%;animation-duration:${3+Math.random()*4}s;animation-delay:${Math.random()*6}s`;
+    n.textContent = notes[Math.floor(Math.random()*notes.length)];
+    app.appendChild(n);
+  }
+})();
+</script>
+
+<audio id="bgMusic" loop>
+    <source src="PHOTO/lagu_dzikra.mp3" type="audio/mpeg">
+</audio>
+
+</body>
+</html>
